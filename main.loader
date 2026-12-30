@@ -1,0 +1,539 @@
+
+--==================================================
+-- ZEYN HB V1.415
+-- WISH DRAGON LOGO TOGGLE EDITION
+-- VISUAL ONLY
+--==================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+local WISH_IMAGE = "rbxassetid://80767612893660"
+local LOGO_IMAGE = "rbxassetid://93263465204689"
+local RGB_SPEED = 0.20
+
+local ENABLED = true
+local RainbowLabels = {}
+local elapsed = 0
+
+--==================================================
+-- CLEAN OLD GUI
+--==================================================
+
+local old = PlayerGui:FindFirstChild("WishDragonToggle")
+if old then old:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "WishDragonToggle"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+pcall(function()
+    ScreenGui.Parent = game:GetService("CoreGui")
+end)
+
+if not ScreenGui.Parent then
+    ScreenGui.Parent = PlayerGui
+end
+
+--==================================================
+-- MAIN WINDOW
+--==================================================
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.fromOffset(300, 190)
+Main.Position = UDim2.new(0, 25, 0.5, -95)
+Main.BackgroundColor3 = Color3.fromRGB(7, 7, 7)
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = false
+Main.Parent = ScreenGui
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 11)
+
+local Border = Instance.new("UIStroke")
+Border.Thickness = 1.2
+Border.Color = Color3.fromRGB(65, 65, 65)
+Border.Parent = Main
+
+--==================================================
+-- HEADER
+--==================================================
+
+local Header = Instance.new("Frame")
+Header.Name = "Header"
+Header.Size = UDim2.new(1, 0, 0, 40)
+Header.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+Instance.new("UICorner", Header).CornerRadius = UDim.new(0, 11)
+
+local HeaderFix = Instance.new("Frame")
+HeaderFix.Size = UDim2.new(1, 0, 0, 10)
+HeaderFix.Position = UDim2.new(0, 0, 1, -10)
+HeaderFix.BackgroundColor3 = Header.BackgroundColor3
+HeaderFix.BorderSizePixel = 0
+HeaderFix.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -65, 1, 0)
+Title.Position = UDim2.fromOffset(12, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "ZEYN HB V1.415"
+Title.TextColor3 = Color3.fromRGB(245, 245, 245)
+Title.Font = Enum.Font.Gotham
+Title.TextSize = 14
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+--==================================================
+-- LOGO SECONDARY UI
+--==================================================
+
+local Launcher = Instance.new("ImageButton")
+Launcher.Name = "LogoToggle"
+Launcher.Size = UDim2.fromOffset(58, 58)
+Launcher.Position = UDim2.new(0, 25, 0.5, -29)
+Launcher.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+Launcher.BorderSizePixel = 0
+Launcher.Image = LOGO_IMAGE
+Launcher.ScaleType = Enum.ScaleType.Fit
+Launcher.AutoButtonColor = false
+Launcher.Visible = true
+Launcher.Parent = ScreenGui
+
+Instance.new("UICorner", Launcher).CornerRadius = UDim.new(0, 12)
+
+local LogoStroke = Instance.new("UIStroke")
+LogoStroke.Color = Color3.fromRGB(65, 65, 65)
+LogoStroke.Thickness = 1.2
+LogoStroke.Parent = Launcher
+
+--==================================================
+-- OPEN / CLOSE MAIN UI
+--==================================================
+
+local function toggleMain()
+    Main.Visible = not Main.Visible
+end
+
+Launcher.MouseButton1Click:Connect(toggleMain)
+
+local Minimize = Instance.new("TextButton")
+Minimize.Name = "Minimize"
+Minimize.Size = UDim2.fromOffset(27, 25)
+Minimize.Position = UDim2.new(1, -34, 0, 7)
+Minimize.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Minimize.BorderSizePixel = 0
+Minimize.Text = "—"
+Minimize.TextColor3 = Color3.fromRGB(220, 220, 220)
+Minimize.TextSize = 15
+Minimize.Font = Enum.Font.Gotham
+Minimize.Parent = Header
+
+Instance.new("UICorner", Minimize).CornerRadius = UDim.new(0, 5)
+
+Minimize.MouseButton1Click:Connect(function()
+    Main.Visible = false
+end)
+
+--==================================================
+-- PET PREVIEW
+--==================================================
+
+local Preview = Instance.new("Frame")
+Preview.Name = "Preview"
+Preview.Position = UDim2.fromOffset(12, 55)
+Preview.Size = UDim2.fromOffset(75, 75)
+Preview.BackgroundColor3 = Color3.fromRGB(17, 17, 17)
+Preview.BorderSizePixel = 0
+Preview.Parent = Main
+
+Instance.new("UICorner", Preview).CornerRadius = UDim.new(0, 9)
+
+local PreviewStroke = Instance.new("UIStroke")
+PreviewStroke.Color = Color3.fromRGB(65, 65, 65)
+PreviewStroke.Thickness = 1
+PreviewStroke.Parent = Preview
+
+local PetImage = Instance.new("ImageLabel")
+PetImage.Size = UDim2.new(1, -8, 1, -8)
+PetImage.Position = UDim2.fromOffset(4, 4)
+PetImage.BackgroundTransparency = 1
+PetImage.Image = WISH_IMAGE
+PetImage.ScaleType = Enum.ScaleType.Fit
+PetImage.Parent = Preview
+
+local PetTitle = Instance.new("TextLabel")
+PetTitle.Position = UDim2.fromOffset(98, 58)
+PetTitle.Size = UDim2.new(1, -110, 0, 22)
+PetTitle.BackgroundTransparency = 1
+PetTitle.Text = "WISH DRAGON"
+PetTitle.TextColor3 = Color3.fromRGB(245, 245, 245)
+PetTitle.Font = Enum.Font.Gotham
+PetTitle.TextSize = 14
+PetTitle.TextXAlignment = Enum.TextXAlignment.Left
+PetTitle.Parent = Main
+
+local PetType = Instance.new("TextLabel")
+PetType.Position = UDim2.fromOffset(98, 82)
+PetType.Size = UDim2.new(1, -110, 0, 18)
+PetType.BackgroundTransparency = 1
+PetType.Text = "DIVINE • SUPPORT PET"
+PetType.TextColor3 = Color3.fromRGB(170, 170, 170)
+PetType.Font = Enum.Font.Gotham
+PetType.TextSize = 10
+PetType.TextXAlignment = Enum.TextXAlignment.Left
+PetType.Parent = Main
+
+local PetPassive = Instance.new("TextLabel")
+PetPassive.Position = UDim2.fromOffset(98, 103)
+PetPassive.Size = UDim2.new(1, -110, 0, 24)
+PetPassive.BackgroundTransparency = 1
+PetPassive.Text = "SEVEN STAR BLESSING"
+PetPassive.TextColor3 = Color3.fromRGB(190, 190, 190)
+PetPassive.Font = Enum.Font.Gotham
+PetPassive.TextSize = 9
+PetPassive.TextXAlignment = Enum.TextXAlignment.Left
+PetPassive.Parent = Main
+
+--==================================================
+-- DIVIDER
+--==================================================
+
+local Divider = Instance.new("Frame")
+Divider.Position = UDim2.fromOffset(12, 142)
+Divider.Size = UDim2.new(1, -24, 0, 1)
+Divider.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+Divider.BorderSizePixel = 0
+Divider.Parent = Main
+
+--==================================================
+-- HATCH LUCK TOGGLE
+--==================================================
+
+local HatchLuck = Instance.new("TextLabel")
+HatchLuck.Position = UDim2.fromOffset(13, 150)
+HatchLuck.Size = UDim2.new(1, -100, 0, 22)
+HatchLuck.BackgroundTransparency = 1
+HatchLuck.Text = "HATCH LUCK"
+HatchLuck.TextColor3 = Color3.fromRGB(220, 220, 220)
+HatchLuck.Font = Enum.Font.Gotham
+HatchLuck.TextSize = 11
+HatchLuck.TextXAlignment = Enum.TextXAlignment.Left
+HatchLuck.Parent = Main
+
+local Switch = Instance.new("TextButton")
+Switch.Name = "Toggle"
+Switch.Size = UDim2.fromOffset(49, 26)
+Switch.Position = UDim2.new(1, -62, 0, 148)
+Switch.BackgroundColor3 = Color3.fromRGB(35, 170, 65)
+Switch.BorderSizePixel = 0
+Switch.Text = ""
+Switch.AutoButtonColor = false
+Switch.Parent = Main
+
+Instance.new("UICorner", Switch).CornerRadius = UDim.new(1, 0)
+
+local Knob = Instance.new("Frame")
+Knob.Size = UDim2.fromOffset(20, 20)
+Knob.Position = UDim2.fromOffset(26, 3)
+Knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Knob.BorderSizePixel = 0
+Knob.Parent = Switch
+
+Instance.new("UICorner", Knob).CornerRadius = UDim.new(1, 0)
+
+local function updateToggle()
+    local knobPosition
+    local switchColor
+
+    if ENABLED then
+        knobPosition = UDim2.fromOffset(26, 3)
+        switchColor = Color3.fromRGB(35, 170, 65)
+    else
+        knobPosition = UDim2.fromOffset(3, 3)
+        switchColor = Color3.fromRGB(65, 65, 65)
+    end
+
+    TweenService:Create(Knob, TweenInfo.new(0.18), {
+        Position = knobPosition
+    }):Play()
+
+    TweenService:Create(Switch, TweenInfo.new(0.18), {
+        BackgroundColor3 = switchColor
+    }):Play()
+end
+
+Switch.MouseButton1Click:Connect(function()
+    ENABLED = not ENABLED
+    updateToggle()
+end)
+
+updateToggle()
+
+--==================================================
+-- FOOTER
+--==================================================
+
+local Footer = Instance.new("TextLabel")
+Footer.Position = UDim2.new(0, 12, 1, -14)
+Footer.Size = UDim2.new(1, -24, 0, 10)
+Footer.BackgroundTransparency = 1
+Footer.Text = "MADE BY ZEYN"
+Footer.TextColor3 = Color3.fromRGB(90, 90, 90)
+Footer.Font = Enum.Font.Gotham
+Footer.TextSize = 8
+Footer.TextXAlignment = Enum.TextXAlignment.Left
+Footer.Parent = Main
+
+--==================================================
+-- DRAGGING
+--==================================================
+
+local function makeDraggable(object, handle)
+    local dragging = false
+    local dragStart
+    local startPosition
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPosition = object.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        ) then
+            local delta = input.Position - dragStart
+
+            object.Position = UDim2.new(
+                startPosition.X.Scale,
+                startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale,
+                startPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+makeDraggable(Main, Header)
+makeDraggable(Launcher, Launcher)
+
+--==================================================
+-- RESIZE HANDLE
+--==================================================
+
+local Resize = Instance.new("TextButton")
+Resize.Name = "ResizeHandle"
+Resize.Size = UDim2.fromOffset(20, 20)
+Resize.Position = UDim2.new(1, -20, 1, -20)
+Resize.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Resize.BorderSizePixel = 0
+Resize.Text = "◢"
+Resize.TextColor3 = Color3.fromRGB(180, 180, 180)
+Resize.TextSize = 12
+Resize.Font = Enum.Font.Gotham
+Resize.Parent = Main
+
+Instance.new("UICorner", Resize).CornerRadius = UDim.new(0, 5)
+
+local resizing = false
+local resizeStart
+local originalSize
+
+Resize.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        resizing = true
+        resizeStart = input.Position
+        originalSize = Main.AbsoluteSize
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if resizing and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - resizeStart
+
+        Main.Size = UDim2.fromOffset(
+            math.max(270, originalSize.X + delta.X),
+            math.max(180, originalSize.Y + delta.Y)
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        resizing = false
+    end
+end)
+
+--==================================================
+-- HATCH DETECTION
+--==================================================
+
+local function getHatch()
+    local gui = PlayerGui:FindFirstChild("RollBrawl")
+    local hud = gui and gui:FindFirstChild("HUD")
+    return hud and hud:FindFirstChild("Hatch")
+end
+
+local function registerRainbow(label)
+    if label and label:IsA("TextLabel") then
+        RainbowLabels[label] = true
+    end
+end
+
+--==================================================
+-- RGB HATCH RAYS
+--==================================================
+
+local function applyRGBRays(hatch, color)
+    for _, object in ipairs(hatch:GetChildren()) do
+        if object:IsA("Frame") and object.Name == "Frame" then
+            object.BackgroundColor3 = color
+            object.BackgroundTransparency = 0.60
+            object.BorderSizePixel = 0
+        end
+    end
+end
+
+--==================================================
+-- WISH DRAGON VISUAL
+--==================================================
+
+local function applyVisual()
+    if not ENABLED then return end
+
+    local hatch = getHatch()
+    if not hatch or not hatch.Visible then return end
+
+    local petImage = hatch:FindFirstChild("HatchPet")
+    if petImage and petImage:IsA("ImageLabel") then
+        petImage.Image = WISH_IMAGE
+    end
+
+    local card = hatch:FindFirstChild("card")
+    if not card then return end
+
+    for _, object in ipairs(card:GetDescendants()) do
+        if object:IsA("TextLabel") then
+            local upper = object.Text:upper()
+
+            if upper:find("PASSIVE") then
+                object.Text =
+                    "PASSIVE ABILITY: SEVEN STAR BLESSING\n" ..
+                    "+5% Defense | +25% ATK | +15% Energy Gain\n" ..
+                    "+12% Special Damage | +25% Max HP"
+
+                object.TextWrapped = true
+                object.TextScaled = true
+
+            elseif upper:find("SUPPORT PET")
+            or upper:find("ATTACK PET") then
+                object.Text = "DIVINE     SUPPORT PET"
+                registerRainbow(object)
+
+            elseif upper == "DIVINE"
+            or upper == "RARE"
+            or upper == "EPIC"
+            or upper == "LEGENDARY"
+            or upper == "MYTHICAL" then
+                object.Text = "DIVINE"
+                registerRainbow(object)
+
+            elseif upper:find("ANOTHER COPY")
+            or upper:find("ROLL ")
+            or upper:find("FUSE")
+            or upper:find("ABILITY") then
+                -- Preserve other labels.
+
+            elseif #object.Text < 35 then
+                object.Text = "WISH DRAGON"
+            end
+        end
+    end
+end
+
+--==================================================
+-- RGB ANIMATION
+--==================================================
+
+RunService.Heartbeat:Connect(function(dt)
+    if not ENABLED then return end
+
+    elapsed += dt
+
+    local color = Color3.fromHSV(
+        (elapsed * RGB_SPEED) % 1,
+        1,
+        1
+    )
+
+    local hatch = getHatch()
+
+    if hatch and hatch.Visible then
+        applyRGBRays(hatch, color)
+    end
+
+    for label in pairs(RainbowLabels) do
+        if label and label.Parent then
+            label.TextColor3 = color
+        else
+            RainbowLabels[label] = nil
+        end
+    end
+end)
+
+--==================================================
+-- AUTO APPLY
+--==================================================
+
+task.spawn(function()
+    while ScreenGui.Parent do
+        if ENABLED then
+            applyVisual()
+        end
+
+        task.wait(0.05)
+    end
+end)
+
+local hatch = getHatch()
+
+if hatch then
+    hatch.DescendantAdded:Connect(function()
+        if ENABLED then
+            task.wait(0.05)
+            applyVisual()
+        end
+    end)
+end
+
+print("================================")
+print("[ZEYN HB V1.415] LOADED")
+print("[LOGO TOGGLE] READY")
+print("[WISH DRAGON VISUAL] READY")
+print("================================")
